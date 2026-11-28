@@ -17,6 +17,9 @@ export default defineNuxtConfig({
 		ai: { baseURL: 'http://localhost:11434/v1', model: 'gemma4:latest' },
 	},
 
+	// ipx (@nuxt/image) imports h3 v1 helpers; bundled by Nitro v3 it gets h3 v2.
+	nitro: { traceDeps: ['ipx'] },
+
 	compatibilityDate: '2025-09-04',
 
 })

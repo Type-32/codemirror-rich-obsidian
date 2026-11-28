@@ -20,7 +20,7 @@
     "@nuxt/image": "2.0.0",
     "@nuxt/ui": "^4.4.0",
     "ai": "^7",
-    "nuxt": "^4.3.0"
+    "nuxt": "^4.7.0"
   },
   "devDependencies": {
     "@tailwindcss/language-server": "^0.14.29",
