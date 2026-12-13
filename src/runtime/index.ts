@@ -31,7 +31,7 @@ export { blockInsertion, insertBlock, setLinePrefix, setLink, toggleMark, toggle
 export { MARKS, formattableRange, linkAt, markAt, wikilinkAt, type LinkInfo, type MarkType } from './kit/queries'
 export { blockAt, canMoveBlock, deleteBlock, dropTarget, moveBlock, moveBlockTo, type Block, type Side } from './kit/blocks'
 export { headingAt, headings, headingsField, headingsOf, type Heading } from './kit/headings'
-export { mouseSelectingField, selectionTouches, selectionWithin } from './editor/utility/tools'
+export { forceSource, mouseSelectingField, selectionTouches, selectionWithin } from './editor/utility/tools'
 export { indentListItem, insertListContinuation, insertListNewline, listRenumbering, outdentListItem } from './editor/plugins/codemirror-editor-plugins/listEditingPlugin'
 
 // Markdown, frontmatter and table text, without an editor.

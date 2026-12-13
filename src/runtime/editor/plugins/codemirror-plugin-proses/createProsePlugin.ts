@@ -2,14 +2,14 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 import { StateField, type EditorState, type Extension, type Facet, type Range, type Transaction } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
 import type { SyntaxNodeRef } from '@lezer/common'
-import { mouseSelectingField, selectionTouches } from '../../utility/tools'
+import { forceSource, mouseSelectingField, selectionTouches } from '../../utility/tools'
 
 export interface ProsePluginConfig {
 	/** Node names this plugin decorates. Only these are visited; the rest of the tree is skipped. */
 	nodes: string[]
 	/**
 	 * Emit decorations for one matching node. Return `false` to skip the node's children.
-	 * `active` is whether the selection touches the node (source should be shown).
+	 * `active` is whether the selection touches the node or a `forceSource` range overlaps it (source should be shown).
 	 */
 	decorate: (node: SyntaxNodeRef, state: EditorState, active: boolean, out: Range<Decoration>[]) => boolean | void
 	/**
@@ -99,6 +99,19 @@ function settle(tr: Transaction, from: number, to: number): [number, number] {
 	}
 }
 
+/**
+ * The `forceSource` ranges `tr` added or dropped, in its new doc (dropped ones mapped through its changes): what
+ * renders there may have to switch between source and rendered.
+ */
+function forcedChanges(tr: Transaction): { from: number, to: number }[] {
+	const before = tr.startState.facet(forceSource), after = tr.state.facet(forceSource)
+	if (before === after) return []
+	const key = (r: { from: number, to: number }) => `${r.from}:${r.to}`
+	const mapped = before.map(r => ({ from: tr.changes.mapPos(r.from, -1), to: tr.changes.mapPos(r.to, 1) }))
+	const was = new Set(mapped.map(key)), is = new Set(after.map(key))
+	return [...mapped.filter(r => !is.has(key(r))), ...after.filter(r => !was.has(key(r)))]
+}
+
 /** Has the parser covered the whole document? Partial trees grow later, anywhere past where they stop. */
 const complete = (state: EditorState) => syntaxTree(state).length === state.doc.length
 
@@ -153,8 +166,12 @@ export function createProsePlugin(cfg: ProsePluginConfig): Extension {
 					tr.changes.iterChangedRanges((_fromA, _toA, fromB, toB) => regions.push(settle(tr, fromB, toB)))
 					for (const r of tr.startState.selection.ranges) regions.push(settle(tr, tr.changes.mapPos(r.from, -1), tr.changes.mapPos(r.to, 1)))
 					for (const r of tr.state.selection.ranges) regions.push(settle(tr, r.from, r.to))
+					for (const r of forcedChanges(tr)) regions.push(settle(tr, r.from, r.to))
 					return patch(value.map(tr.changes), tr.state, regions)
 				}
+				// A mark-only change (no doc or selection change) still flips the blocks it reaches.
+				const forced = forcedChanges(tr)
+				if (forced.length) value = patch(value, tr.state, forced.map(r => blocksAround(tr.state, r.from, r.to)))
 				if (dragging) return value
 				if (tr.selection && crossedNode(nodes, tr)) return patch(value, tr.state, [...selected(tr.startState, tr.state), ...selected(tr.state, tr.state)])
 				return value
@@ -183,7 +200,8 @@ export function createProsePlugin(cfg: ProsePluginConfig): Extension {
 		update(u: ViewUpdate) {
 			const dragging = u.state.field(mouseSelectingField, false)
 			const released = u.startState.field(mouseSelectingField, false) && !dragging
-			if (u.viewportChanged || released || u.transactions.some(t => t.reconfigured || facetChanged(t) || (!t.docChanged && parsed(t)))) {
+			// A forced range flipping a table or callout changes how nodes anywhere in it render, so it rebuilds in full.
+			if (u.viewportChanged || released || u.transactions.some(t => t.reconfigured || facetChanged(t) || (!t.docChanged && parsed(t)) || forcedChanges(t).length)) {
 				this.decorations = this.full(u.view)
 				return
 			}

@@ -88,6 +88,13 @@ function writeThrough(u: ViewUpdate) {
         spec.changes = changes
     }
     props.view.dispatch(spec)
+    // A transaction filter may have rewritten or dropped the change (suggesting turns a deletion into a mark), leaving
+    // the source as it was: the cell shows what the source holds, not what was typed, with the cursor the filter set.
+    const next = textOf(r, c), current = u.view.state.doc.toString()
+    if (u.docChanged && cells.get(key(r, c)) === u.view && current.trim() !== next) {
+        const head = Math.min(Math.max(props.view.state.selection.main.head - from, 0), next.length)
+        u.view.dispatch({ changes: textChanges(current, next), selection: { anchor: head }, annotations: Transaction.remote.of(true) })
+    }
 }
 
 const cellExtensions = [
