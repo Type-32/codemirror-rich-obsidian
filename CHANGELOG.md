@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.2
+
+[compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.5.1...v0.5.2)
+
+### 🚀 Enhancements
+
+- ForceSource facet renders ranges as Markdown source ([ba5243b](https://github.com/Type-32/codemirror-rich-obsidian/commit/ba5243b))
+
+### ❤️ Contributors
+
+- Type-32 ([@Type-32](https://github.com/Type-32))
+
 ## v0.5.1
 
 [compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.5.0...v0.5.1)
