@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.1
+
+[compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.5.0...v0.5.1)
+
+### 🏡 Chore
+
+- Nuxt 4.7 with Nitro v3 ([497febb](https://github.com/Type-32/codemirror-rich-obsidian/commit/497febb))
+
+### ❤️ Contributors
+
+- Type-32 ([@Type-32](https://github.com/Type-32))
+
 ## v0.5.0
 
 [compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.4.4...v0.5.0)
