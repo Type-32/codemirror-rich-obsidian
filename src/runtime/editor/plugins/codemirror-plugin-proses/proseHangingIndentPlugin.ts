@@ -2,7 +2,7 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 import type { EditorState, Extension, Line, Range } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
 import type { SyntaxNode } from '@lezer/common'
-import { markRevealed } from '../../utility/tools'
+import { forceSourceChanged, markRevealed } from '../../utility/tools'
 
 /**
  * A horizontal width as CSS terms, so theme variables stay live: leading indent groups (one `.cm-indent`
@@ -136,8 +136,8 @@ export const proseHangingIndentPlugin: Extension = ViewPlugin.fromClass(class {
     }
 
     update(u: ViewUpdate) {
-        // Selection matters for tasks (checkbox vs revealed `- [ ]`); the tree, for parses finishing after load.
-        if (this.stale || u.docChanged || u.viewportChanged || u.selectionSet || syntaxTree(u.startState) !== syntaxTree(u.state)) {
+        // Selection and forced ranges matter for tasks (checkbox vs revealed `- [ ]`); the tree, for parses finishing after load.
+        if (this.stale || u.docChanged || u.viewportChanged || u.selectionSet || forceSourceChanged(u) || syntaxTree(u.startState) !== syntaxTree(u.state)) {
             this.stale = false
             this.decorations = this.build()
         }

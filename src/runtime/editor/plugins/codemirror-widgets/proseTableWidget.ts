@@ -4,8 +4,8 @@ import type { MenuSize } from '../hostAppConfig'
 import { sameInputs } from '../../utility/nestedEditor'
 import { tableRenderer, type Mounted, type RenderedTable } from '../renderers'
 
-/** The mounted table of each widget DOM, and the inputs its cells were built with. */
-const tables = new WeakMap<HTMLElement, { mounted: Mounted<RenderedTable>, inputs: readonly unknown[] }>()
+/** The mounted table of each widget DOM, the inputs its cells were built with, and its editor. */
+const tables = new WeakMap<HTMLElement, { mounted: Mounted<RenderedTable>, inputs: readonly unknown[], view: EditorView }>()
 
 /**
  * Moves focus from the document into a rendered table: its first cell, or its last row's first cell `fromBelow`.
@@ -33,7 +33,7 @@ export class TableWidget extends WidgetType {
         el.className = 'cm-table-widget'
         el.contentEditable = 'false'
         const mounted = view.state.facet(tableRenderer)!(view, el, { model: this.model, source: this.source, menuSize: this.menuSize })
-        tables.set(el, { mounted, inputs: this.inputs })
+        tables.set(el, { mounted, inputs: this.inputs, view })
         return el
     }
 
@@ -45,7 +45,12 @@ export class TableWidget extends WidgetType {
     }
 
     override destroy(dom: HTMLElement) {
-        tables.get(dom)?.mounted.destroy()
+        const table = tables.get(dom)
+        // A cell being edited when the table turns into source (a `forceSource` range now in it): typing carries on in
+        // the editor, at the cursor the cell kept in sync, instead of focus dropping to the page.
+        const doc = dom.ownerDocument
+        if (table && dom.contains(doc.activeElement)) queueMicrotask(() => { if (table.view.dom.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) table.view.focus() })
+        table?.mounted.destroy()
         tables.delete(dom)
     }
 

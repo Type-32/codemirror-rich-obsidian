@@ -1,13 +1,34 @@
 import { EditorView } from '@codemirror/view'
-import { StateEffect, StateField, type EditorState } from '@codemirror/state'
+import { Facet, StateEffect, StateField, type EditorState } from '@codemirror/state'
+
+/**
+ * Ranges that render as Markdown source, as if the selection touched them, in any view (read-only ones too): a block
+ * widget containing one shows as text, and so does syntax a plugin would hide or replace there. For marks a host
+ * draws over the text, which a widget or hidden syntax would hide, e.g. pending suggestions:
+ * `forceSource.compute([suggestionsField], s => s.field(suggestionsField).list)`.
+ */
+export const forceSource = Facet.define<readonly { from: number, to: number }[], readonly { from: number, to: number }[]>({
+    combine: values => (values.length === 1 ? values[0]! : values.flat()),
+    // By value, so a host recomputing the same ranges doesn't rebuild every plugin.
+    compare: (a, b) => a.length === b.length && a.every((r, i) => r.from === b[i]!.from && r.to === b[i]!.to),
+})
+
+/** True when a `forceSource` range overlaps [from, to] (more than sharing an edge). */
+export function sourceForced(state: EditorState, from: number, to: number): boolean {
+    return state.facet(forceSource).some(r => r.from < to && r.to > from)
+}
+
+/** Did `forceSource` change between the two states (a transaction's or a view update's)? */
+export const forceSourceChanged = (u: { startState: EditorState, state: EditorState }) => u.startState.facet(forceSource) !== u.state.facet(forceSource)
 
 /**
  * True when any selection range touches [from, to] (inclusive, so a cursor sitting
- * right at a node edge counts as "in" it). The single live-preview predicate: show
- * source when it touches, render otherwise. A non-editable view (read-only editor,
- * nested rendering such as a callout body) never reveals source.
+ * right at a node edge counts as "in" it), or a `forceSource` range overlaps it. The single
+ * live-preview predicate: show source when it touches, render otherwise. A non-editable view
+ * (read-only editor, nested rendering such as a callout body) never reveals source for its selection.
  */
 export function selectionTouches(state: EditorState, from: number, to: number): boolean {
+    if (sourceForced(state, from, to)) return true
     if (!state.facet(EditorView.editable)) return false
     for (const r of state.selection.ranges) {
         if (r.from <= to && r.to >= from) return true
@@ -45,10 +66,11 @@ export function indentLevel(lineText: string): number {
 /**
  * Live-preview reveal rules shared by the list, task and hanging-indent plugins (Obsidian's): a bullet shows its
  * source while a cursor is on the mark itself (`|-|`, not after the space); a task while it's anywhere from the
- * list mark to the closing `]`.
+ * list mark to the closing `]`; both while a `forceSource` range overlaps that span.
  */
 export function markRevealed(state: EditorState, mark: { from: number, to: number }, taskMarker?: { to: number } | null): boolean {
-    return selectionWithin(state, mark.from, taskMarker ? taskMarker.to : mark.to)
+    const to = taskMarker ? taskMarker.to : mark.to
+    return selectionWithin(state, mark.from, to) || sourceForced(state, mark.from, to)
 }
 
 export const setMouseSelecting = StateEffect.define<boolean>()

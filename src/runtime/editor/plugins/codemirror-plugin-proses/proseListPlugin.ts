@@ -2,7 +2,7 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 import type { Range } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
 import type { SyntaxNode } from '@lezer/common'
-import { indentLevel, markRevealed } from '../../utility/tools'
+import { forceSource, forceSourceChanged, indentLevel, markRevealed } from '../../utility/tools'
 
 /**
  * Obsidian-style list lines. The list mark's source characters stay in the line and keep their width:
@@ -64,21 +64,28 @@ export const proseListPlugin = ViewPlugin.fromClass(class {
 const editingMark = Decoration.line({ class: 'cm-list-line-editing-mark' })
 
 /**
- * `.cm-list-line-editing-mark` on list lines whose mark the cursor is on (see `markRevealed`), which shows the raw
- * `-` instead of the dot. A line class rather than a different mark keeps the inline DOM, and so click mapping, stable.
+ * `.cm-list-line-editing-mark` on list lines whose mark the cursor is on, or a `forceSource` range overlaps (see
+ * `markRevealed`), which shows the raw `-` instead of the dot. A line class rather than a different mark keeps the
+ * inline DOM, and so click mapping, stable.
  */
 function buildEditMarkDecorations(view: EditorView): DecorationSet {
     const { state } = view
-    const out: Range<Decoration>[] = []
+    const lines = new Set<number>()
+    const reveal = (item: SyntaxNode) => {
+        const mark = item.getChild('ListMark')
+        if (mark && markRevealed(state, mark, item.getChild('Task')?.getChild('TaskMarker'))) lines.add(state.doc.lineAt(mark.from).from)
+    }
     for (const r of state.selection.ranges) {
         for (let n: SyntaxNode | null = syntaxTree(state).resolveInner(r.head, 1); n; n = n.parent) {
             if (n.name !== 'ListItem') continue
-            const mark = n.getChild('ListMark')
-            if (mark && markRevealed(state, mark, n.getChild('Task')?.getChild('TaskMarker'))) out.push(editingMark.range(state.doc.lineAt(mark.from).from))
+            reveal(n)
             break
         }
     }
-    return Decoration.set(out, true)
+    for (const { from, to } of state.facet(forceSource)) {
+        syntaxTree(state).iterate({ from, to, enter: (n) => { if (n.name === 'ListItem') reveal(n.node) } })
+    }
+    return Decoration.set([...lines].map(at => editingMark.range(at)), true)
 }
 
 export const proseListEditMarkPlugin = ViewPlugin.fromClass(class {
@@ -89,6 +96,6 @@ export const proseListEditMarkPlugin = ViewPlugin.fromClass(class {
     }
 
     update(u: ViewUpdate) {
-        if (u.docChanged || u.selectionSet) this.decorations = buildEditMarkDecorations(u.view)
+        if (u.docChanged || u.selectionSet || forceSourceChanged(u)) this.decorations = buildEditMarkDecorations(u.view)
     }
 }, { decorations: v => v.decorations })

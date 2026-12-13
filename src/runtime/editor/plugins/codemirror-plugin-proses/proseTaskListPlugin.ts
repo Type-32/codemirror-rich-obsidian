@@ -1,7 +1,7 @@
 import { Decoration, EditorView, ViewPlugin, ViewUpdate, WidgetType, type DecorationSet } from '@codemirror/view'
 import type { Range } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
-import { markRevealed } from '../../utility/tools'
+import { forceSourceChanged, markRevealed } from '../../utility/tools'
 import { TreeCursor } from '@lezer/common'
 
 /**
@@ -45,7 +45,7 @@ export const proseTaskListPlugin = ViewPlugin.fromClass(
         }
 
         public update(update: ViewUpdate): void {
-            if (update.docChanged || update.viewportChanged || update.selectionSet) {
+            if (update.docChanged || update.viewportChanged || update.selectionSet || forceSourceChanged(update)) {
                 this.decorations = this.buildDecorations(update.view)
             }
         }

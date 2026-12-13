@@ -6,14 +6,18 @@ import { propertiesRenderer } from '../renderers'
 import { propertiesOptions } from '../propertiesConfig'
 import { propertiesYaml } from '../../utility/properties'
 import type { PropertiesOptions } from '../../types/editor-types'
+import { sourceForced } from '../../utility/tools'
 import { createProsePlugin } from './createProsePlugin'
 
-/** The panel over the frontmatter, when a `propertiesRenderer` is set and its YAML is a mapping Obsidian would show; invalid YAML stays as source. */
+/**
+ * The panel over the frontmatter, when a `propertiesRenderer` is set and its YAML is a mapping Obsidian would show;
+ * invalid YAML, and frontmatter with a `forceSource` range in it, stay as source.
+ */
 const panelField = createProsePlugin({
     block: true,
     nodes: ['YAMLFrontMatter'],
     decorate(node, state, _active, out) {
-        if (node.from !== 0 || !state.facet(propertiesRenderer)) return false
+        if (node.from !== 0 || !state.facet(propertiesRenderer) || sourceForced(state, node.from, node.to)) return false
         const yaml = propertiesYaml(state.doc.sliceString(node.from, node.to))
         if (yaml === null) return false
         const panel = { yaml, options: state.facet(propertiesOptions), menuSize: state.facet(contextMenuSize), editable: state.facet(EditorView.editable) }
