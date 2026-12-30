@@ -156,6 +156,19 @@ Customize lists, indentation and checkboxes (Obsidian's variable names; defaults
 }
 ```
 
+Customize heading sizes (Obsidian's variable names; defaults shown). Restyle the rest through `.cm-heading` and `.cm-heading-1` to `-6`; fold arrows stay beside a heading's first row at any size or padding:
+
+```css
+:root {
+	--h1-size: clamp(1.625rem, 5cqw, 2.25rem); /* follows the container's width, if it's a CSS container */
+	--h2-size: 1.375rem;
+	--h3-size: 1.1875rem;
+	--h4-size: 1.0625rem;
+	--h5-size: 1em;
+	--h6-size: 1em;
+}
+```
+
 Customize code blocks. Fenced code is highlighted with the language from its info string (`@codemirror/language-data`, loaded on demand; pass your own list as `<Editor :markdown="{ codeLanguages }">`, or `wysiwyg({ lezer: { codeLanguages } })` without Vue). As in Obsidian, a rendered block shows the language's name top-right, taken from that list (a copy icon when there's none; click to copy the code), and a cursor anywhere inside reveals both fences. An unclosed fence stays as source. Tokens get `cm-code-*` classes, and blocks and inline code take their box from the same variables, so it's all plain CSS (`:root` for light, `.dark` for dark):
 
 ```css
@@ -405,7 +418,7 @@ Contribute items from another extension with `slashItems.of([...])`. Only action
 
 ### Block drag handle
 
-`blockDragHandle()` shows a grip left of the hovered block.
+`blockDragHandle()` shows a grip left of the hovered block, and of the fold arrows.
 
 **What counts as a block:** a paragraph, heading, code block, math block, table, divider, quote, or callout, each moved as a whole; or a list item, which moves with its nested children. Frontmatter is pinned.
 

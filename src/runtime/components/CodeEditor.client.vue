@@ -13,7 +13,7 @@ import {
 	keymap,
 } from '@codemirror/view'
 import { history, historyKeymap, defaultKeymap } from '@codemirror/commands'
-import { indentOnInput, foldGutter, bracketMatching, foldKeymap, type LanguageSupport } from '@codemirror/language'
+import { indentOnInput, bracketMatching, foldKeymap, type LanguageSupport } from '@codemirror/language'
 import { Compartment, EditorState, type Extension, type StateEffect } from '@codemirror/state'
 import { languages } from '@codemirror/language-data'
 import { shallowRef, onMounted, watch, computed } from 'vue'
@@ -21,6 +21,7 @@ import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } 
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
 import { lintKeymap } from '@codemirror/lint'
 import { catppuccinLatte, catppuccinMocha } from '@catppuccin/codemirror'
+import { foldArrows } from '../editor/plugins/foldArrows'
 
 const doc = defineModel<string>()
 const props = withDefaults(defineProps<{
@@ -72,7 +73,7 @@ onMounted(async () => {
 
 	extensions.value = [
 		lineNumbers(),
-		foldGutter(),
+		foldArrows(),
 		highlightSpecialChars(),
 		history(),
 		drawSelection(),

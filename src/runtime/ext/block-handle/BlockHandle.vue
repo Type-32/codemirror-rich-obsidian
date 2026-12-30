@@ -7,11 +7,12 @@ import {
     ActionList, blockAt, canMoveBlock, deleteBlock, dropTarget, floatingContent, label, moveBlock, moveBlockTo, resolveActions,
     type Block, type EditorAction, type EditorContext, type Side,
 } from '../../kit'
+import { firstRow } from '../../editor/utility/tools'
 
 /** Pointer travel (px) before a press on the handle becomes a drag instead of a click. */
 const DRAG_THRESHOLD = 4
-/** Handle box width (px); its right edge touches the block's first character so hover never gaps. */
-const HANDLE_WIDTH = 28
+/** Handle box width (px); its right edge touches the block's first character, or the gutters, so hover never gaps. */
+const HANDLE_WIDTH = 24
 
 const props = defineProps<{ editor: EditorContext }>()
 const { view } = props.editor
@@ -62,10 +63,12 @@ function show(block: Block | null) {
         handlePos.value = null
         return
     }
-    // Centre on the first visual line; wrapped lines and block widgets (tables) are taller, so cap it.
+    // Centre on the first row; a block widget (a table) has none and is taller, so near its top.
     const first = lineSpan(block.from)
-    const lineHeight = Math.min(first.bottom - first.top, view.defaultLineHeight * 1.6)
-    const p = local(blockLeft(block) - HANDLE_WIDTH, first.top + lineHeight / 2)
+    const y = first.top + (firstRow(view, block.from) ?? Math.min(first.bottom - first.top, view.defaultLineHeight * 1.6) / 2)
+    // Left of the gutters (fold arrows) rather than over them.
+    const left = blockLeft(block), gutters = view.dom.querySelector('.cm-gutters')?.getBoundingClientRect()
+    const p = local((gutters?.width && left - HANDLE_WIDTH < gutters.right ? gutters.left : left) - HANDLE_WIDTH, y)
     handlePos.value = { top: p.y, left: p.x }
 }
 

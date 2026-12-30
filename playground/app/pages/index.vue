@@ -15,7 +15,7 @@ const $eutils = useEditorUtils(editor)
 const content = useState<string>('content', () => '')
 const codeLanguage = ref('js')
 
-const toolbarOn = ref(true), uppercaseOn = ref(true), slashOn = ref(true), handleOn = ref(true), aiOn = ref(true), aiDirect = ref(false), zhLabels = ref(false), variablesOn = ref(true)
+const foldOn = ref(true), toolbarOn = ref(true), uppercaseOn = ref(true), slashOn = ref(true), handleOn = ref(true), aiOn = ref(true), aiDirect = ref(false), zhLabels = ref(false), variablesOn = ref(true)
 // The README's "Labels / localization" example.
 const zh = editorLabels.of({ bold: '粗体', heading1: '标题 1', moveUp: '上移', askAi: '问 AI', 'ui.ai.accept': '接受', 'ui.ai.discard': '放弃' })
 
@@ -173,7 +173,7 @@ function test3() {
 						@external-link-click="handleExternalLinkClick"
 						:disabled="editorDisabled"
 						:extensions="extensions"
-						:fold-gutter="false"
+						:fold-gutter="foldOn"
 						context-menu-size="sm"
 						:markdown="variablesOn ? markdownOptions : undefined"
 						:properties="{
@@ -199,6 +199,7 @@ function test3() {
 		</template>
 	</UTabs>
 	<USwitch v-model="editorDisabled" label="Disabled"/>
+	<USwitch v-model="foldOn" label="Fold arrows"/>
 	<USwitch v-model="toolbarOn" label="Selection toolbar"/>
 	<USwitch v-model="uppercaseOn" label="Uppercase button"/>
 	<USwitch v-model="slashOn" label="Slash menu"/>

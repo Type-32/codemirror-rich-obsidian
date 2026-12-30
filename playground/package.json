@@ -12,18 +12,18 @@
     "lint:fix": "eslint --fix ."
   },
   "dependencies": {
-    "@ai-sdk/vue": "^4",
-    "@iconify-json/lucide": "^1.2.86",
-    "@iconify-json/simple-icons": "^1.2.67",
-    "@nuxt/fonts": "0.13.0",
-    "@nuxt/icon": "2.2.1",
-    "@nuxt/image": "2.0.0",
-    "@nuxt/ui": "^4.4.0",
-    "ai": "^7",
-    "nuxt": "^4.7.0"
+    "@ai-sdk/vue": "^4.0.213",
+    "@iconify-json/lucide": "^1.2.170",
+    "@iconify-json/simple-icons": "^1.2.108",
+    "@nuxt/fonts": "1.2.2",
+    "@nuxt/icon": "2.6.5",
+    "@nuxt/image": "2.2.1",
+    "@nuxt/ui": "^4.13.3",
+    "ai": "^7.1.23",
+    "nuxt": "^4.7.1"
   },
   "devDependencies": {
-    "@tailwindcss/language-server": "^0.14.29",
+    "@tailwindcss/language-server": "^0.16.0",
     "typescript": "^5.9.3",
     "y-codemirror.next": "^0.3.6",
     "y-protocols": "^1.0.7",

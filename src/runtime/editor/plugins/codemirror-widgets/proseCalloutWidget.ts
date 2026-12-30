@@ -32,7 +32,7 @@ export function parseCallout(source: string): Callout | null {
     }
 }
 
-const svg = (body: string, size = 16) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+export const svg = (body: string, size = 16) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
 
 // Obsidian's default callout icons (Lucide), by type; aliases below.
 const ICONS: Record<string, string> = {
@@ -56,7 +56,7 @@ const ALIASES: Record<string, string> = {
     error: 'danger', cite: 'quote',
 }
 const EDIT_ICON = '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>'
-const FOLD_ICON = '<path d="m9 18 6-6-6-6"/>'
+export const FOLD_ICON = '<path d="m9 18 6-6-6-6"/>'
 
 function div(className: string, html = '') {
     const el = document.createElement('div')

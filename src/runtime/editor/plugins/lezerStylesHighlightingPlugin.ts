@@ -22,6 +22,8 @@ export default HighlightStyle.define([
     { tag: t.heading2, class: 'cm-heading cm-heading-2', textDecoration: 'none' },
     { tag: t.heading3, class: 'cm-heading cm-heading-3', textDecoration: 'none' },
     { tag: t.heading4, class: 'cm-heading cm-heading-4', textDecoration: 'none' },
+    { tag: t.heading5, class: 'cm-heading cm-heading-5', textDecoration: 'none' },
+    { tag: t.heading6, class: 'cm-heading cm-heading-6', textDecoration: 'none' },
     { tag: t.link, class: 'cm-link' },
     { tag: t.url, class: 'cm-link' },
     { tag: t.emphasis, class: 'cm-emphasis' },

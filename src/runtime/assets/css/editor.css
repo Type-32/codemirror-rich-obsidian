@@ -45,6 +45,14 @@
 
 /* Layout (Obsidian's variable names). `em` values resolve against the editor text. */
 :root {
+    /* The first heading follows the width of the container it's in, if the host makes one (`container-type`). */
+    --h1-size: clamp(1.625rem, 5cqw, 2.25rem);
+    --h2-size: 1.375rem;
+    --h3-size: 1.1875rem;
+    --h4-size: 1.0625rem;
+    --h5-size: 1em;
+    --h6-size: 1em;
+
     /* Width of one indent level (a leading tab or 4 spaces), for lists and indented lines alike. */
     --list-indent: 2.25em;
     /* Space before a list mark (`-`, `1.`). */
@@ -126,7 +134,7 @@ div[contenteditable='true']:focus {
 	}
 
 	.cm-gutters, .cm-gutters-before {
-		@apply bg-default text-muted text-sm border-r border-r-accented font-editor-code;
+		@apply bg-default text-muted text-sm border-none! font-editor-code;
 	}
 
 	.cm-activeLineGutter {
@@ -139,6 +147,21 @@ div[contenteditable='true']:focus {
 
 	.cm-foldPlaceholder {
 		@apply bg-elevated border border-default font-editor-code text-muted;
+	}
+}
+
+/* Fold arrows (`foldArrows`), in notes and code: beside the first row of their line (`--row`), however high it is. */
+.cm-foldGutter .cm-gutterElement {
+	@apply flex justify-center;
+}
+
+.cm-foldGutter .cm-fold-arrow {
+	@apply relative flex self-start text-dimmed hover:text-default;
+	top: var(--row, 50%);
+	transform: translateY(-50%);
+
+	&[data-open='true'] svg {
+		@apply rotate-90;
 	}
 }
 
@@ -160,9 +183,23 @@ div[contenteditable='true']:focus {
         @apply text-dimmed! no-underline!;
     }
 
-    .cm-heading,
     .cm-strong {
         @apply font-bold;
+    }
+
+    .cm-heading {
+        @apply text-highlighted scroll-mt-[calc(45px+var(--ui-header-height))];
+        font-weight: 580;
+        line-height: 1.25 !important;
+        letter-spacing: -.022em;
+    }
+
+    /* Closer to its own section than to the one before. Padding, which CodeMirror's height map sees. */
+    .cm-line:has(.cm-heading) {
+        padding-top: .35em;
+    }
+    .cm-line:has(.cm-heading-1) {
+        padding-top: 0;
     }
 
     .cm-emphasis {
@@ -204,6 +241,9 @@ div[contenteditable='true']:focus {
     .cm-internal-link-subpath,
     .cm-internal-link-display {
         @apply text-primary! underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: .16em;
+        overflow-wrap: anywhere;
         &[data-type="internal-link"] {
             @apply cursor-pointer;
         }
@@ -231,10 +271,25 @@ div[contenteditable='true']:focus {
         border-inline: var(--code-border-width) solid var(--code-border-color);
 
         .cm-codeblock-flair-container {
-            @apply absolute top-1 right-2 overflow-visible z-10;
+            @apply absolute top-1 right-2 max-w-[calc(100%-1rem)] overflow-visible z-10;
             /* border-0 and bg-transparent: no Tailwind preflight in `dist/editor.css`. */
             .cm-codeblock-copy-button {
-                @apply inline-flex items-center rounded border-0 bg-transparent hover:bg-accented transition duration-200 cursor-pointer py-1 px-2 font-sans text-xs text-dimmed z-10;
+                @apply inline-flex items-center max-w-full overflow-hidden whitespace-nowrap rounded border-0 bg-transparent hover:bg-accented cursor-pointer py-1 px-2 font-sans text-xs text-dimmed z-10;
+
+                /* Copied (it rests for a moment): a tick after the language, or in place of the icon. */
+                &:disabled {
+                    @apply text-primary;
+                    > svg {
+                        @apply hidden;
+                    }
+                    &::after {
+                        @apply content-[''] size-3.5 shrink-0 ms-1 bg-current;
+                        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+                    }
+                    &:has(> svg)::after {
+                        @apply ms-0;
+                    }
+                }
             }
         }
     }
@@ -244,9 +299,15 @@ div[contenteditable='true']:focus {
         border-top: var(--code-border-width) solid var(--code-border-color);
         border-start-start-radius: var(--code-radius);
         border-start-end-radius: var(--code-radius);
+
+        /* Room for the label, which takes none itself. */
+        &:has(.cm-codeblock-flair-container) {
+            @apply min-h-8;
+        }
     }
 
-    .cm-line-codeblock-end {
+    /* Folded, the block is this one line. */
+    .cm-line-codeblock-end, .cm-line-codeblock-begin:has(.cm-foldPlaceholder) {
         @apply pb-1;
         border-bottom: var(--code-border-width) solid var(--code-border-color);
         border-end-start-radius: var(--code-radius);
@@ -297,7 +358,7 @@ div[contenteditable='true']:focus {
     }
 
     .cm-foldPlaceholder {
-        @apply bg-accented! text-dimmed! border border-none ml-0.5 h-fit inline-flex items-center justify-center align-middle;
+        @apply bg-accented! text-dimmed! border-none ms-1 px-1 rounded leading-none;
     }
 
     .cm-gutterElement {
@@ -305,19 +366,39 @@ div[contenteditable='true']:focus {
     }
 
     .cm-heading-1 {
-        @apply text-4xl! text-highlighted scroll-mt-[calc(45px+var(--ui-header-height))];
+        font-size: var(--h1-size) !important;
+        font-weight: 620;
+        letter-spacing: -.038em;
     }
 
     .cm-heading-2 {
-        @apply text-2xl! text-highlighted scroll-mt-[calc(45px+var(--ui-header-height))];
+        font-size: var(--h2-size) !important;
     }
 
     .cm-heading-3 {
-        @apply text-xl! text-highlighted scroll-mt-[calc(45px+var(--ui-header-height))];
+        @apply text-toned;
+        font-size: var(--h3-size) !important;
+    }
+
+    .cm-heading-4, .cm-heading-5, .cm-heading-6 {
+        @apply text-toned/85;
     }
 
     .cm-heading-4 {
-        @apply text-lg! text-highlighted scroll-mt-[calc(45px+var(--ui-header-height))];
+        font-size: var(--h4-size) !important;
+    }
+
+    .cm-heading-5 {
+        font-size: var(--h5-size) !important;
+    }
+
+    .cm-heading-6 {
+        font-size: var(--h6-size) !important;
+    }
+
+    /* A wide embed scrolls by itself, inside the note's width. */
+    .cm-embed-widget {
+        @apply max-w-full overflow-auto py-2;
     }
 
     .cm-quoteblock,
@@ -335,7 +416,7 @@ div[contenteditable='true']:focus {
             @apply rounded-t-lg pt-2 before:pt-0;
         }
 
-        &.cm-quoteblock-end {
+        &.cm-quoteblock-end, &:has(.cm-foldPlaceholder):not(:has(+ .cm-quoteblock)) {
             @apply rounded-b-lg pb-2 before:pb-0;
         }
 
@@ -484,7 +565,7 @@ div[contenteditable='true']:focus {
 
         /* Drag handles: a bar above the hovered cell's column and left of its row. */
         .cm-table-handle {
-            @apply absolute flex items-center justify-center cursor-grab select-none text-xs opacity-0 transition-opacity;
+            @apply absolute flex items-center justify-center cursor-grab select-none text-xs opacity-0;
             color: var(--table-drag-handle-color);
             &.is-visible {
                 @apply opacity-100;
@@ -508,7 +589,7 @@ div[contenteditable='true']:focus {
 
         /* Add a row below / a column to the right, shown while the table is hovered. */
         .cm-table-add-row, .cm-table-add-col {
-            @apply absolute flex items-center justify-center cursor-pointer text-xs rounded opacity-0 transition-opacity;
+            @apply absolute flex items-center justify-center cursor-pointer text-xs rounded opacity-0;
             color: var(--table-drag-handle-color);
             &:hover {
                 @apply bg-elevated text-default;
@@ -542,7 +623,7 @@ div[contenteditable='true']:focus {
 
     .cm-callout-widget,
     .callout {
-        @apply p-3 relative flex flex-col h-fit rounded-xl border border-primary/20 from-primary/10 to-primary/20 bg-gradient-to-b; /* Removed transition-all from parent to be more specific */
+        @apply p-3 relative flex flex-col h-fit rounded-xl border border-primary/20 from-primary/10 to-primary/20 bg-gradient-to-b;
 
         .callout-title {
             @apply flex gap-1.5 items-center;
@@ -552,10 +633,6 @@ div[contenteditable='true']:focus {
 
             .callout-title-inner {
                 @apply text-primary text-lg font-bold flex-grow min-w-0;
-            }
-
-            .edit-block-button {
-                @apply rounded hover:bg-elevated transition duration-200 cursor-pointer p-1 font-sans right-0 top-0 text-dimmed;
             }
         }
 
@@ -684,11 +761,7 @@ div[contenteditable='true']:focus {
         }
 
         .callout-fold {
-            @apply rounded hover:bg-elevated transition duration-200 cursor-pointer text-primary font-sans text-center align-middle p-1 size-6;
-
-            svg {
-                @apply transition-transform duration-300 ease-in-out w-full h-full;
-            }
+            @apply rounded hover:bg-elevated cursor-pointer text-primary p-1 size-6;
         }
 
         /* Folding (`[!type]-` starts folded, `+` open): the chevron points down while open. */
@@ -701,13 +774,18 @@ div[contenteditable='true']:focus {
         }
 
         .edit-block-button {
-            @apply rounded hover:bg-elevated transition duration-200 cursor-pointer p-1 font-sans text-dimmed;
+            @apply rounded hover:bg-elevated cursor-pointer p-1 text-dimmed;
+        }
+
+        /* A callout in a callout: its own tint is enough, without a second outline. */
+        :is(.cm-callout-widget, .callout)[data-callout] {
+            @apply border-transparent;
         }
     }
 
     /* Properties panel (`propertiesPanel`), Obsidian's layout: icon, name column, value. */
     .cm-properties {
-        @apply flex flex-col py-2 font-sans text-sm;
+        @apply flex flex-col pt-1 pb-5 font-sans text-sm;
         gap: var(--metadata-gap, 3px);
     }
 
@@ -728,12 +806,21 @@ div[contenteditable='true']:focus {
        them out in Obsidian's columns. Every column's first line is 2rem tall (`h-8`/`min-h-8`), so the type icon,
        the name and the value share a vertical middle; a value that wraps or nests grows downwards. */
     .cm-property-icon {
-        @apply shrink-0 size-8 justify-center text-dimmed;
+        @apply shrink-0 h-8 w-[21px] px-0 justify-center text-dimmed;
     }
 
     .cm-property-key {
         @apply shrink-0 h-8;
         width: var(--metadata-label-width, 9em);
+    }
+
+    .cm-property-key input, .cm-properties-actions button {
+        font-size: 13px;
+    }
+
+    /* Its icon and label under the rows' icons and names. */
+    .cm-properties-add {
+        @apply px-1.5;
     }
 
     .cm-property-value {
@@ -848,7 +935,9 @@ div[contenteditable='true']:focus {
 /* `[[` completion (`LinkSuggest.vue`): Nuxt UI's menu-item look; rows are absolutely placed in a windowed list, so they
    keep the one height the component lays them out with. */
 .cm-link-suggest {
-    @apply max-h-60 w-72 max-w-[90vw] overflow-y-auto p-1 scroll-py-1;
+    @apply w-72 overflow-auto p-1 scroll-py-1;
+    max-width: var(--reka-popover-content-available-width, 90vw);
+    max-height: min(15rem, var(--reka-popover-content-available-height, 15rem));
 }
 
 .cm-link-suggest-space {
@@ -881,7 +970,9 @@ div[contenteditable='true']:focus {
 
 /* Selection toolbar (`/ext`). Popover content is portalled to <body>, so these sit outside `.cm-rich-editor`. */
 .cm-selection-toolbar {
-    @apply flex items-center gap-0.5 p-1;
+    @apply flex items-center gap-0.5 p-1 overflow-auto;
+    max-width: var(--reka-popover-content-available-width);
+    max-height: var(--reka-popover-content-available-height);
 }
 
 .cm-selection-toolbar-separator {
@@ -938,12 +1029,14 @@ div[contenteditable='true']:focus {
 }
 
 .cm-slash-menu {
-    @apply max-h-80 overflow-y-auto;
+    @apply overflow-auto;
+    max-width: var(--reka-popover-content-available-width);
+    max-height: min(16rem, var(--reka-popover-content-available-height, 16rem));
 }
 
 /* Block drag handle (`/ext`): positioned inside the editor root by BlockHandle.vue. */
 .cm-block-handle {
-    @apply absolute z-10 flex items-center w-7 h-6 ps-1 rounded-md text-dimmed cursor-grab touch-none select-none;
+    @apply absolute z-10 flex items-center w-6 h-6 ps-1 rounded-md text-dimmed cursor-grab touch-none select-none;
     transform: translateY(-50%);
 
     &:hover, &[data-dragging] {

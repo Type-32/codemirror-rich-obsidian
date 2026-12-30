@@ -51,6 +51,20 @@ export function sameVisualLine(view: EditorView, a: number, b: number): boolean 
     return !ca || !cb || Math.abs(ca.top - cb.top) < 1
 }
 
+/**
+ * Middle of the first row drawn in the line at `pos` (its text, or a code block's label), from the line's top, so it holds
+ * while a host moves its lines. None for a block widget.
+ */
+export function firstRow(view: EditorView, pos: number): number | undefined {
+    const { node } = view.domAtPos(pos)
+    const line = (node instanceof Element ? node : node.parentElement)?.closest('.cm-line')
+    if (!line) return
+    const range = document.createRange()
+    range.selectNodeContents(line)
+    const row = [...range.getClientRects()].find(({ width, height }) => width && height)
+    return row && row.top + row.height / 2 - line.getBoundingClientRect().top
+}
+
 /** Nesting depth of a line: each tab or 4-space group after its leading `>` quote markers is one level. */
 export function indentLevel(lineText: string): number {
     let level = 0
