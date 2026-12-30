@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.4
+
+[compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.5.3...v0.5.4)
+
+### 🚀 Enhancements
+
+- **runtime:** Added custom fold arrows and refined editor styling ([0c61f9a](https://github.com/Type-32/codemirror-rich-obsidian/commit/0c61f9a))
+
+### ❤️ Contributors
+
+- Type-32 ([@Type-32](https://github.com/Type-32))
+
 ## v0.5.3
 
 [compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.5.2...v0.5.3)
