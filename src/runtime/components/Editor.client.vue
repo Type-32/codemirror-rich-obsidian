@@ -8,7 +8,7 @@ import wysiwyg from '../editor/wysiwyg'
 import { internalLinkMapFacet } from '../editor/plugins/linkMappingConfig'
 import { specialCodeBlockMapFacet } from '../editor/plugins/specialCodeBlockMappingConfig'
 import { customBracketClosingConfig } from '../editor/plugins/customBracketClosingConfig'
-import { foldArrows } from '../editor/plugins/foldArrows'
+import { foldArrows, type FoldArrows } from '../editor/plugins/foldArrows'
 import { contextMenuSize, type MenuSize } from '../editor/plugins/hostAppConfig'
 import { vueRenderers } from '../vue/renderers'
 import { editorKeywordSearchPlugin, searchOptionsFacet } from '../editor/plugins/codemirror-editor-plugins/editorKeywordSearchPlugin'
@@ -32,7 +32,8 @@ const props = withDefaults(defineProps<{
     internalLinkMap?: InternalLink[]
     specialCodeBlockMap?: SpecialCodeBlockMapping[]
     bracketClosing?: boolean
-    foldGutter?: boolean
+    /** The arrows that fold headings, lists and blocks: always (`true`, the default), never (`false`), or when they show (`FoldArrows`). */
+    foldGutter?: boolean | FoldArrows
     disabled?: boolean
     searchOptions?: SearchOptions
     /** Extra CodeMirror extensions (e.g. from `/ext` or your own). Reactive: changing the array reconfigures live. */
@@ -96,7 +97,7 @@ onMounted(() => {
         internalLinkCompartment.of(internalLinkMapFacet.of(props.internalLinkMap || [])),
         specialCodeBlockCompartment.of(specialCodeBlockMapFacet.of(props.specialCodeBlockMap || [])),
         bracketClosingCompartment.of(customBracketClosingConfig.of(props.bracketClosing)),
-        foldGutterCompartment.of(props.foldGutter ? foldArrows() : []),
+        foldGutterCompartment.of(foldArrows(props.foldGutter)),
         editorKeywordSearchPlugin,
         vueRenderers(vueContext),
         searchCompartment.of(searchOptionsFacet.of(props.searchOptions || { query: '' })),
@@ -131,7 +132,7 @@ function reconfigure(effect: StateEffect<unknown>) {
 watch(() => props.internalLinkMap, m => reconfigure(internalLinkCompartment.reconfigure(internalLinkMapFacet.of(m || []))), { deep: true })
 watch(() => props.specialCodeBlockMap, m => reconfigure(specialCodeBlockCompartment.reconfigure(specialCodeBlockMapFacet.of(m || []))), { deep: true })
 watch(() => props.bracketClosing, v => reconfigure(bracketClosingCompartment.reconfigure(customBracketClosingConfig.of(v))))
-watch(() => props.foldGutter, v => reconfigure(foldGutterCompartment.reconfigure(v ? foldArrows() : [])))
+watch(() => props.foldGutter, v => reconfigure(foldGutterCompartment.reconfigure(foldArrows(v))))
 watch(() => props.searchOptions, o => reconfigure(searchCompartment.reconfigure(searchOptionsFacet.of(o || { query: '' }))), { deep: true })
 watch(() => props.extensions, e => reconfigure(extensionsCompartment.reconfigure(e ?? [])))
 watch(() => props.properties, p => reconfigure(propertiesCompartment.reconfigure(propertiesExtension(p))))

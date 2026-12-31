@@ -21,14 +21,15 @@ import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } 
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
 import { lintKeymap } from '@codemirror/lint'
 import { catppuccinLatte, catppuccinMocha } from '@catppuccin/codemirror'
-import { foldArrows } from '../editor/plugins/foldArrows'
+import { foldArrows, type FoldArrows } from '../editor/plugins/foldArrows'
 
 const doc = defineModel<string>()
 const props = withDefaults(defineProps<{
 	class?: string
 	language?: string // e.g., 'javascript', 'typescript', 'json', 'yaml', 'html', etc.
 	bracketClosing?: boolean
-	foldGutter?: boolean
+	/** The fold arrows: always (`true`, the default), never (`false`), or when they show (`FoldArrows`; a block is a line here). */
+	foldGutter?: boolean | FoldArrows
 	disabled?: boolean
 	/** Custom theme for light mode. Defaults to Catppuccin Latte. */
 	lightTheme?: Extension
@@ -38,6 +39,7 @@ const props = withDefaults(defineProps<{
 	/** Shown while the editor is empty. */
 	placeholder?: string
 }>(), {
+	foldGutter: true,
 	colorMode: 'dark',
 	placeholder: 'Your code here...',
 })
@@ -45,6 +47,7 @@ const extensions = shallowRef<Extension[]>([])
 const view = shallowRef<EditorView>()
 const languageCompartment = new Compartment()
 const themeCompartment = new Compartment()
+const foldGutterCompartment = new Compartment()
 // Prop changes that land before vue-codemirror6 emits @ready are queued here and flushed in handleReady.
 let pendingEffects: StateEffect<unknown>[] = []
 
@@ -73,7 +76,7 @@ onMounted(async () => {
 
 	extensions.value = [
 		lineNumbers(),
-		foldArrows(),
+		foldGutterCompartment.of(foldArrows(props.foldGutter)),
 		highlightSpecialChars(),
 		history(),
 		drawSelection(),
@@ -110,6 +113,7 @@ function reconfigure(effect: StateEffect<unknown>) {
 
 watch(() => props.language, async l => reconfigure(languageCompartment.reconfigure((await loadLanguage(l)) || [])))
 watch(currentTheme, t => reconfigure(themeCompartment.reconfigure(t)))
+watch(() => props.foldGutter, v => reconfigure(foldGutterCompartment.reconfigure(foldArrows(v))))
 
 function handleReady(payload: { view: EditorView }) {
 	view.value = payload.view

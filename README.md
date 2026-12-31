@@ -169,6 +169,18 @@ Customize heading sizes (Obsidian's variable names; defaults shown). Restyle the
 }
 ```
 
+Choose when fold arrows show. What's folded always shows its own, and a touch screen shows them all:
+
+```vue
+<Editor v-model="doc" />                          <!-- always (the default) -->
+<Editor v-model="doc" fold-gutter="block" />      <!-- beside the block under the pointer -->
+<Editor v-model="doc" fold-gutter="editor" />     <!-- all of them while the pointer is over the editor -->
+<Editor v-model="doc" fold-gutter="folded" />     <!-- only beside what's folded -->
+<Editor v-model="doc" :fold-gutter="false" />     <!-- no arrows -->
+```
+
+`<CodeEditor>` takes the same, where a block is a line. Without Vue it's `foldArrows('block')`, and the type is `FoldArrows`.
+
 Customize code blocks. Fenced code is highlighted with the language from its info string (`@codemirror/language-data`, loaded on demand; pass your own list as `<Editor :markdown="{ codeLanguages }">`, or `wysiwyg({ lezer: { codeLanguages } })` without Vue). As in Obsidian, a rendered block shows the language's name top-right, taken from that list (a copy icon when there's none; click to copy the code), and a cursor anywhere inside reveals both fences. An unclosed fence stays as source. Tokens get `cm-code-*` classes, and blocks and inline code take their box from the same variables, so it's all plain CSS (`:root` for light, `.dark` for dark):
 
 ```css
