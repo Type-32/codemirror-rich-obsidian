@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.5
+
+[compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.5.4...v0.5.5)
+
+### 🚀 Enhancements
+
+- **runtime:** Added configurable fold arrow visibility modes ([5345733](https://github.com/Type-32/codemirror-rich-obsidian/commit/5345733))
+
+### ❤️ Contributors
+
+- Type-32 ([@Type-32](https://github.com/Type-32))
+
 ## v0.5.4
 
 [compare changes](https://github.com/Type-32/codemirror-rich-obsidian/compare/v0.5.3...v0.5.4)
